@@ -60,7 +60,7 @@ html[lang=es] [data-photo]::after{content:"Foto de muestra"}
 .lv-reviews{position:relative;overflow:hidden;color:#232646;padding:84px max(24px,calc((100% - 1200px)/2));background:linear-gradient(135deg,#eef1fa 0%,#fbeef6 50%,#eaf5f5 100%)}
 .lv-reviews::before{content:"";position:absolute;left:0;right:0;top:0;height:8px;background:linear-gradient(90deg,#6e82bb 0 33.3%,#e151a2 33.3% 66.6%,#84bec0 66.6%)}
 .lv-reviews .k14-big{color:#232646}
-.lv-rev-sub{display:inline-flex;align-items:center;gap:10px;margin:14px 0 36px;padding:8px 16px;border-radius:999px;background:#fff;box-shadow:0 2px 10px rgba(35,38,70,.08);font-size:16px;font-weight:700;color:#232646}
+.lv-rev-sub{display:inline-flex;align-items:center;gap:10px;margin:22px 0 36px;padding:8px 16px;border-radius:999px;background:#fff;box-shadow:0 2px 10px rgba(35,38,70,.08);font-size:16px;font-weight:700;color:#232646}
 .lv-rev-sub::before{content:"★★★★★";letter-spacing:2px;background:linear-gradient(90deg,#e151a2,#6e82bb 55%,#84bec0);-webkit-background-clip:text;background-clip:text;color:transparent}
 .lv-rev-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px;align-items:stretch}
 .lv-rev{position:relative;margin:0;padding:30px 26px 24px;border-radius:18px;background:#fff;box-shadow:0 14px 34px rgba(35,38,70,.12);display:flex;flex-direction:column;gap:14px;border-top:8px solid #e151a2;transition:transform .2s ease,box-shadow .2s ease}
