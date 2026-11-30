@@ -68,8 +68,8 @@
           '<h3><button type="button" class="bs-name" data-open="' + it.id + '">' + esc(it.name) + '</button></h3>' +
           '<p class="bs-style">' + esc(L.style) + ' ' + esc(it.style) + '</p>' +
           '<p class="bs-methods">' + esc(it.methods) + '</p>' +
-          '<p class="bs-price"><strong>' + esc(L.from) + it.price + '</strong> ' + esc(L.each) + '</p>' +
-          '<p class="bs-meta">' + esc(it.basis) + ' · ' + esc(L.min) + ' ' + it.min + ' · ' + esc(it.turn) + '</p>' +
+          (D.showPrices === false ? '' : '<p class="bs-price"><strong>' + esc(L.from) + it.price + '</strong> ' + esc(L.each) + '</p>') +
+          '<p class="bs-meta">' + (D.showPrices === false ? '' : esc(it.basis) + ' · ') + esc(L.min) + ' ' + it.min + ' · ' + esc(it.turn) + '</p>' +
           '<a class="sx-btn bs-quote" href="' + esc(target) + '" data-quote="' + it.id + '">' + esc(L.quote) + '</a>' +
         '</div>' +
       '</article>';
@@ -119,11 +119,11 @@
             '<div><dt>' + esc(L.placement) + '</dt><dd>' + esc(v.placements || '') + '</dd></div>' +
             '<div><dt>' + esc(L.minTurn) + '</dt><dd>' + v.min + ' ' + esc(L.pcs) + ' · ' + esc(v.turn) + '</dd></div>' +
           '</dl>' +
-          '<div><p class="bs-k"><b>' + esc(L.priceEach) + '</b> <span>(' + esc(v.basis.replace(/^at \d+ pcs, /, '')) + ')</span></p>' +
+          (D.showPrices === false ? '' : '<div><p class="bs-k"><b>' + esc(L.priceEach) + '</b> <span>(' + esc(v.basis.replace(/^at \d+ pcs, /, '')) + ')</span></p>' +
             '<div class="bs-tiers">' + tiers.map(function (t) {
               return '<div><small>' + t[0] + ' ' + esc(L.pcs) + '</small><strong>$' + (Math.round(v.price * t[1] * 100) / 100).toFixed(2) + '</strong></div>';
             }).join('') + '</div>' +
-            (D.sample ? '<p class="bs-note">' + esc(D.note || L.samplePrices) + '</p>' : '') + '</div>' +
+            (D.sample ? '<p class="bs-note">' + esc(D.note || L.samplePrices) + '</p>' : '') + '</div>') +
           '<a class="sx-btn bs-go" href="' + esc(target) + '" data-quote-view>' + esc(L.quoteIn) + esc(col[0]) + '</a>' +
         '</div>' +
       '</div>';

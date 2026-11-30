@@ -12,7 +12,7 @@ window.SITE_FOOTER = {
     { label: "Grabado láser", href: "service-laser_engraving.html" },
     { label: "Sublimación y tazas", href: "service-sublimation_drinkware.html" },
     { label: "Gafetes con nombre", href: "service-name_badges.html" },
-    { label: "Camisetas, bordado y DTG", href: "service-apparel_decoration.html" },
+    { label: "Camisetas, bordado y DTF", href: "service-apparel_decoration.html" },
     { label: "Letreros: diseño e instalación", href: "service-signs_install.html" },
     { label: "Letreros de jardín y rotulación en vinil", href: "service-yard_signs_vinyl.html" },
     { label: "Premios y placas", href: "service-awards_plaques.html" },

@@ -47,11 +47,14 @@
   "heads_up": true,
   "jobs_per_window": 1
  },
- "shared_fingerprint": "1c2476394a41f024",
+ "shared_fingerprint": "45bf24c0f6151a12",
  "tech_noun": "owner",
  "tech_noun_es": "due\u00f1o",
  "trade_phrase": "your order or sign project",
  "trade_phrase_es": "su pedido o proyecto de letrero",
  "generator_safety": false,
- "demo": false
+ "demo": false,
+ "numbers": [
+  "+17724942734"
+ ]
 }

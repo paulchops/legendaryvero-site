@@ -55,3 +55,16 @@
 [popovertarget="sp-roof_inspections"] [data-photo],#sp-roof_inspections [data-photo],[data-page="service-yard_signs_vinyl"] main [data-photo]{background:#cfd4d9 url("img/sample-window.jpg") center/cover no-repeat !important}
 
 html[lang=es] [data-photo]::after{content:"Foto de muestra"}
+
+/* Google reviews block (Robert 11-30: three reviews toward the bottom of the home page) */
+.lv-reviews{background:#fff;color:#232646;padding:72px max(24px,calc((100% - 1200px)/2))}
+.lv-reviews .k14-big{color:#232646}
+.lv-rev-sub{margin:10px 0 32px;font-size:18px;color:#575c78}
+.lv-rev-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:22px;align-items:start}
+.lv-rev{margin:0;padding:26px 24px;border-radius:14px;background:#f7f5f1;border-top:6px solid #e151a2;display:flex;flex-direction:column;gap:14px}
+.lv-rev:nth-child(2){border-top-color:#6e82bb}.lv-rev:nth-child(3){border-top-color:#84bec0}
+.lv-stars{color:#f4b400;font-size:20px;letter-spacing:2px}
+.lv-rev blockquote{margin:0;font-size:17px;line-height:1.55}
+.lv-rev figcaption{font-weight:700}.lv-rev figcaption span{font-weight:400;color:#575c78}
+.lv-rev-more{margin:28px 0 0}.lv-rev-more a{color:#232646;font-weight:700}
+@media (max-width:900px){.lv-rev-grid{grid-template-columns:1fr}.lv-reviews{padding:48px 18px}}
