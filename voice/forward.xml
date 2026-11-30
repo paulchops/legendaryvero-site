@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Temporary (Paul 2026-11-30): (772) 494-2734 rings straight through to Robert's cell while he moves.
+     Twilio number PN9fc493ee... voice URL = https://legendaryvero.com/voice/forward.xml (GET).
+     Revert to GHL: https://services.leadconnectorhq.com/phone-system/voice-call/inbound (POST). -->
+<Response>
+  <Dial timeout="30">+17722576109</Dial>
+</Response>
