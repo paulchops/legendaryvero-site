@@ -75,11 +75,30 @@ $testMode = !empty($config['test_token']) && $sentToken !== '' && hash_equals((s
 $testClock = (string) ($_SERVER['HTTP_X_TEST_CLOCK'] ?? ($input['test_clock'] ?? ''));
 $toolLog = [];
 
+// ---------------- Abuse guard 1: size, same-site, real chat widget (2026-12-27) ----------------
+// The chat spends prepaid AI credits, so anonymous scripts must not reach the AI at all.
+// Test mode (token) skips these so tools/run_tests.py keeps working.
+if (!$testMode) {
+    if (strlen($rawInput) > 20000) { http_response_code(413); echo json_encode(['error' => 'Request too large']); exit; }
+    // Browsers always send Origin on a cross-site or POST fetch; fall back to Referer. Neither present = a script.
+    $siteHosts = [];
+    foreach ((array) $allowedOrigins as $o) { $h = parse_url((string) $o, PHP_URL_HOST); if ($h) $siteHosts[] = strtolower($h); }
+    $src = $requestOrigin !== '' ? $requestOrigin : (string) ($_SERVER['HTTP_REFERER'] ?? '');
+    $srcHost = strtolower((string) parse_url($src, PHP_URL_HOST));
+    if (!$siteHosts || $srcHost === '' || !in_array($srcHost, $siteHosts, true)) {
+        http_response_code(403); echo json_encode(['error' => 'Forbidden']); exit;
+    }
+    // The widget always sends a conversation_id (chat-kit.js); bare scripts usually don't.
+    if (!is_string($input['conversation_id'] ?? null) || !preg_match('/^[A-Za-z0-9-]{8,64}$/', $input['conversation_id'])) {
+        http_response_code(400); echo json_encode(['error' => 'conversation_id required']); exit;
+    }
+}
+
 // ---------------- Storage (outside the web root) ----------------
 $dataDir = $config['data_dir'] ?? (dirname($_SERVER['DOCUMENT_ROOT'] ?? __DIR__) . '/chat-data');
 if (!is_dir($dataDir)) @mkdir($dataDir, 0750, true);
 
-// ---------------- Rate limit: 40 requests / 10 min per IP ----------------
+// ---------------- Rate limit: 15 requests / 10 min per IP (was 40) ----------------
 $ip = $_SERVER['REMOTE_ADDR'] ?? 'unknown';
 // Office IPs exempt from rate limit + demo daily cap (Paul 2026-10-13)
 $exemptCidrs = ['207.141.78.0/27'];
@@ -89,16 +108,18 @@ if ($ipLong !== false) foreach ($exemptCidrs as $c) { [$net, $bits] = explode('/
 $rlFile = $dataDir . '/rl_' . md5($ip) . '.json';
 $now = time();
 $hits = array_values(array_filter((array) json_decode((string) @file_get_contents($rlFile), true), fn($t) => $t > $now - 600));
-if (!$testMode && !$ipExempt && count($hits) >= 40) { http_response_code(429); echo json_encode(['error' => 'Too many messages — please call us.']); exit; }
+if (!$testMode && !$ipExempt && count($hits) >= (int) ($config['rate_limit_per_10min'] ?? 15)) { http_response_code(429); echo json_encode(['error' => 'Too many messages — please call us.']); exit; }
 $hits[] = $now; @file_put_contents($rlFile, json_encode($hits));
 
-// ---------------- Demo daily cap (demo sites only; runtime demo_limits) ----------------
-// Per visitor (IP) and per site, counted per calendar day in the business timezone.
+// ---------------- Daily cap (every site, not just demos) ----------------
+// Per visitor (IP) and per site, counted per calendar day in the business timezone, so a bot or a
+// bug can never spend more than a known amount of AI credit per day. Limits can be set in
+// config.php (chat_per_visitor_per_day / chat_per_site_per_day) or runtime demo_limits.
 // Over the cap: a friendly reply (HTTP 200) pointing to the phone, so the chat window shows it normally.
-if (!$testMode && !$ipExempt && !empty($runtime['demo'])) {
+if (!$testMode && !$ipExempt) {
     $dl = (array) ($runtime['demo_limits'] ?? []);
-    $capIp = (int) ($dl['chat_messages_per_visitor_per_day'] ?? 30);
-    $capSite = (int) ($dl['chat_messages_per_site_per_day'] ?? 300);
+    $capIp = (int) ($config['chat_per_visitor_per_day'] ?? $dl['chat_messages_per_visitor_per_day'] ?? 40);
+    $capSite = (int) ($config['chat_per_site_per_day'] ?? $dl['chat_messages_per_site_per_day'] ?? 400);
     $dayFile = $dataDir . '/day_' . (new DateTime('now', $tz))->format('Ymd') . '.json';
     $fh = @fopen($dayFile, 'c+');
     $over = false;
@@ -110,13 +131,17 @@ if (!$testMode && !$ipExempt && !empty($runtime['demo'])) {
         if ($mine >= $capIp || (int) $day['total'] >= $capSite) { $over = true; $day['blocked'] = (int) ($day['blocked'] ?? 0) + 1; }
         else { $day['ips'][$k] = $mine + 1; $day['total'] = (int) $day['total'] + 1; }
         ftruncate($fh, 0); rewind($fh); fwrite($fh, json_encode($day)); fflush($fh); flock($fh, LOCK_UN);
+    } elseif (!$fh) {
+        // Cannot count: fail closed rather than leave the AI unmetered.
+        $over = true;
     }
     if ($fh) fclose($fh);
+    foreach (glob($dataDir . '/day_*.json') ?: [] as $old) { if (basename($old) < 'day_' . (new DateTime('-3 days', $tz))->format('Ymd') . '.json') @unlink($old); }
     if ($over) {
         $es = strpos((string) ($_SERVER['HTTP_REFERER'] ?? ''), '/es/') !== false;
         $reply = $es
-            ? "Gracias por probar nuestro chat de demostración. Llegó al límite de mensajes de hoy. Para seguir, llame al {$businessPhone} y hable con nuestra recepcionista con IA."
-            : "Thanks for trying our demo chat! You've reached today's message limit. To keep going, call {$businessPhone} and talk to our AI receptionist.";
+            ? "Gracias por escribirnos. Hoy llegamos al límite de mensajes del chat. Para seguir, llame al {$businessPhone} o use el formulario de cotización."
+            : "Thanks for reaching out! The chat has reached its message limit for today. To keep going, please call {$businessPhone} or use the quote form.";
         echo json_encode(['reply' => $reply, 'booked' => false, 'limited' => true]); exit;
     }
 }
@@ -137,6 +162,8 @@ if (is_string($convId) && preg_match('/^[A-Za-z0-9-]{8,64}$/', $convId)) {
     $text = is_array($last) && ($last['role'] ?? '') === 'user' ? trim((string) ($last['content'] ?? '')) : '';
     if ($text === '') { http_response_code(400); echo json_encode(['error' => 'last message must be from the user']); exit; }
     $state['messages'][] = ['role' => 'user', 'content' => mb_substr($text, 0, 2000)];
+    $state['turns'] = (int) ($state['turns'] ?? 0) + 1;
+    if (!$testMode && $state['turns'] > 60) { echo json_encode(['reply' => "We've covered a lot! To keep going, please call {$businessPhone}.", 'booked' => (bool) $state['booked'], 'limited' => true]); exit; }
 } else {
     // v1 widget: text-only history from the browser
     foreach (array_slice($browserMessages, -40) as $m) {
