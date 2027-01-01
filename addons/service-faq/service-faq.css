@@ -1,0 +1,3 @@
+/* "Good to know" block on service pages: takes its fonts and colors from the template */
+.svc-faq h2{font-family:var(--sx-font-h,inherit);font-size:28px;margin:0 0 6px}
+.svc-faq h3{margin:18px 0 4px;font-size:19px;line-height:1.35;color:var(--sx-ink)}

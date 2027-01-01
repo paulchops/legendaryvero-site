@@ -1,4 +1,13 @@
 RewriteEngine On
+# seo-redirects:start addresses from the earlier website
+RewriteRule ^product-page/.*(ornament|insert).*$ https://legendaryvero.com/service-sublimation_drinkware.html [L,R=301,NE]
+RewriteRule ^product-page/.*$ https://legendaryvero.com/service-laser_engraving.html [L,R=301,NE]
+RewriteRule ^category/.*$ https://legendaryvero.com/ [L,R=301,NE]
+RewriteRule ^engraving/?$ https://legendaryvero.com/service-laser_engraving.html [L,R=301,NE]
+RewriteRule ^awards/?$ https://legendaryvero.com/service-awards_plaques.html [L,R=301,NE]
+RewriteRule ^apparel/?$ https://legendaryvero.com/service-apparel_decoration.html [L,R=301,NE]
+RewriteRule ^(contact|general-9|coming-soon-02)/?$ https://legendaryvero.com/quote.html [L,R=301,NE]
+# seo-redirects:end
 RewriteCond %{HTTPS} off
 RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 RewriteCond %{HTTP_HOST} ^www\.legendaryvero\.com$ [NC]
